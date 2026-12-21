@@ -1,4 +1,4 @@
-# Resume Builder
+# TuTu Resume Builders
 
 A free, private, beginner-friendly resume builder built with React, TypeScript, Vite, and Tailwind CSS.
 
@@ -11,7 +11,7 @@ Pick a template, fill in your details one guided section at a time — or upload
 - **Starter examples** — fictional student and early-career sample resumes (clearly labelled as demo data).
 - **Profile photo (optional)** — upload a photo, automatically resized to a small JPEG for the resume header. US/UK/Canada guidance included.
 - **Download in multiple formats**
-  - PDF (print-to-PDF with clean print styles)
+  - PDF (direct A4 file download matching the chosen template)
   - Word `.docx`
   - Self-contained `.html` web page
   - Markdown `.md`
@@ -80,7 +80,7 @@ src/
     state.ts          # Pure reducer with undo/redo history
     validation.ts     # Schema + download + guidance checks
     ResumeDocument.tsx # Layout-aware template renderer (React text nodes only)
-    exportTxt.ts, exportDocx.ts, exportExtras.ts
+    exportTxt.ts, exportDocx.ts, exportExtras.ts, exportPdf.ts
     importResume.ts   # Loose JSON -> Resume coercion
     fileText.ts       # PDF (pdfjs-dist) and DOCX (mammoth) text extraction
     __tests__/core.test.ts

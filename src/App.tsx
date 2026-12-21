@@ -47,6 +47,7 @@ export default function App() {
   const [aiSettings, setAiSettings] = useState<AiSettings>(() => loadAiSettings());
   const [aiDialogOpen, setAiDialogOpen] = useState(false);
   const pauseAutosave = useRef(false);
+  const pdfCaptureRef = useRef<HTMLDivElement | null>(null);
 
   // Hydrate from local storage only on the client, after first render.
   useEffect(() => {
@@ -185,7 +186,7 @@ export default function App() {
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-700 text-white"><FileText size={18} aria-hidden="true" /></span>
             <div>
-              <p className="text-sm font-extrabold tracking-tight text-slate-900 sm:text-base">Resume Builder</p>
+              <p className="text-sm font-extrabold tracking-tight text-slate-900 sm:text-base">TuTu Resume Builders</p>
               <p className="text-[11px] text-slate-500">Free templates · ATS-friendly · Saves in your browser</p>
             </div>
           </div>
@@ -265,6 +266,7 @@ export default function App() {
         {step === 4 && <StepDownload
           resume={editor.present}
           onFix={() => setStep(2)}
+          pdfCaptureRef={pdfCaptureRef}
         />}
 
         {/* Four-step navigation footer */}
@@ -304,9 +306,11 @@ export default function App() {
       />
     </div>
 
-    {/* Print-only copy of the resume; hidden on screen, shown when saving as PDF. */}
-    <div className="hidden print:block">
-      <ResumeDocument resume={editor.present} printMode />
+    {/* Off-screen copy used for direct PDF download; becomes the print layout during Ctrl+P. */}
+    <div className="pdf-stage" aria-hidden="true">
+      <div ref={pdfCaptureRef} className="pdf-capture">
+        <ResumeDocument resume={editor.present} printMode />
+      </div>
     </div>
   </>;
 }

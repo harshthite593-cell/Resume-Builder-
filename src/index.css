@@ -11,8 +11,37 @@
   :focus-visible { outline-color: #047857; }
 }
 
+/* Off-screen A4 copy of the resume: source for direct PDF download and print. */
+.pdf-stage {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  width: 210mm;
+  background: #ffffff;
+  pointer-events: none;
+  z-index: -1;
+}
+.pdf-capture {
+  width: 210mm;
+  background: #ffffff;
+  color: #0f172a;
+}
+.pdf-capture .pdf-avoid-break {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
 @media print {
   @page { margin: 0; }
   html, body { background: #ffffff !important; }
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  .pdf-stage {
+    position: static;
+    left: auto;
+    top: auto;
+    width: 100%;
+    z-index: auto;
+    pointer-events: auto;
+  }
+  .pdf-capture { width: 100%; }
 }

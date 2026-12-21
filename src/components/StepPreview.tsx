@@ -1,7 +1,10 @@
-import { AlertCircle, CheckCircle2, Eye, ListChecks } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { AlertCircle, CheckCircle2, Eye, ListChecks, X } from 'lucide-react';
 import type { AiRewrite } from '../ai/review';
 import type { AiSettings } from '../ai/aiClient';
 import { ResumeDocument } from '../resume/ResumeDocument';
+import { createFictionalSampleResume } from '../resume/schema';
+import { TEMPLATES } from '../resume/templates';
 import { getGuidance } from '../resume/validation';
 import type { Resume, SectionType, TemplateId } from '../resume/types';
 import { AiReviewPanel } from './AiReviewPanel';
@@ -20,6 +23,9 @@ export function StepPreview({ resume, onFix, onBack, onSelectTemplate, aiSetting
   const guidance = getGuidance(resume);
   const passed = guidance.filter(g => g.passed).length;
   const allPassed = passed === guidance.length;
+  const sampleResume = useMemo(() => createFictionalSampleResume(resume.template), [resume.template]);
+  const templateName = TEMPLATES[resume.template]?.name ?? TEMPLATES.classic.name;
+  const [showSample, setShowSample] = useState(false);
   return <div className="space-y-5">
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
@@ -46,6 +52,9 @@ export function StepPreview({ resume, onFix, onBack, onSelectTemplate, aiSetting
           <p className="text-xs font-bold text-slate-800">Template</p>
           <p className="mt-0.5 text-[11px] text-slate-500">Click to preview a different look instantly.</p>
           <div className="mt-2.5"><TemplateSwitcher value={resume.template} onChange={onSelectTemplate} /></div>
+          <Btn size="sm" variant="secondary" className="mt-3 w-full" onClick={() => setShowSample(true)}>
+            <Eye size={14} aria-hidden="true" /> View full sample for {templateName}
+          </Btn>
         </section>
 
         <section aria-labelledby="guidance-heading" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -90,5 +99,24 @@ export function StepPreview({ resume, onFix, onBack, onSelectTemplate, aiSetting
         </div>
       </section>
     </div>
+
+    {showSample && <div role="dialog" aria-modal="true" aria-label={`Full sample for ${templateName}`}
+      className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 p-3 sm:p-6">
+      <div className="mx-auto max-w-[820px] rounded-2xl border border-slate-200 bg-slate-100 p-3 shadow-xl sm:p-5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-800">
+            <span className="rounded-full bg-amber-200/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-950">Demo data · Fictional</span>
+            Full sample — {templateName}
+          </p>
+          <button type="button" onClick={() => setShowSample(false)} aria-label="Close sample preview"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">
+            <X size={14} aria-hidden="true" /> Close
+          </button>
+        </div>
+        <div className="rounded-xl bg-white p-2 sm:p-4">
+          <ResumeDocument resume={sampleResume} />
+        </div>
+      </div>
+    </div>}
   </div>;
 }

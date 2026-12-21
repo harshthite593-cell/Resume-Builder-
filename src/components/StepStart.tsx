@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { AlertCircle, ArrowRight, Eye, EyeOff, FileText, Info, Loader2, Sparkles, Upload } from 'lucide-react';
+import { AlertCircle, ArrowRight, FileText, Info, Loader2, Sparkles, Upload } from 'lucide-react';
 import { isAiConfigured, type AiSettings } from '../ai/aiClient';
 import { ResumeDocument } from '../resume/ResumeDocument';
 import { createFictionalSampleResume } from '../resume/schema';
@@ -30,7 +30,6 @@ export function StepStart({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [importBusy, setImportBusy] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
-  const [showSample, setShowSample] = useState(false);
   const aiReady = isAiConfigured(aiSettings);
   const sampleResume = useMemo(() => createFictionalSampleResume(template), [template]);
 
@@ -97,23 +96,19 @@ export function StepStart({
       <div className="mt-3">
         <TemplateGallery value={template} onChange={onSelectTemplate} />
       </div>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5">
-        <p className="min-w-0 flex-1 text-xs leading-relaxed text-slate-600">
+      <div className="mt-3 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5">
+        <p className="text-xs leading-relaxed text-slate-600">
           <span className="font-bold text-slate-900">{selected.name}</span> — {selected.tagline}
           {selected.photoSlot && ' A round initials avatar appears until you upload a photo.'}
         </p>
-        <Btn size="sm" variant="secondary" onClick={() => setShowSample(v => !v)} aria-expanded={showSample}>
-          {showSample ? <EyeOff size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
-          {showSample ? 'Hide full sample' : 'Preview full sample'}
-        </Btn>
       </div>
-      {showSample && <div className="mt-3 rounded-2xl border border-slate-200 bg-slate-100 p-3 sm:p-5">
+      <div aria-live="polite" className="mt-3 rounded-2xl border border-slate-200 bg-slate-100 p-3 sm:p-5">
         <div className="mb-3 flex flex-wrap items-center gap-2 text-[11px] leading-relaxed text-slate-600">
-          <span className="rounded-full bg-amber-200/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-950">Demo data · Fictional</span>
-          <span>This is the prebuilt structure for <strong className="text-slate-800">{selected.name}</strong> with every section filled in. Pick “Start fresh” or “Use this example” below and just replace the sample text with your own.</span>
+          <span className="rounded-full bg-amber-200/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-950">Full sample · Demo data · Fictional</span>
+          <span>This is the complete prebuilt sample for <strong className="text-slate-800">{selected.name}</strong> with every section filled in — it updates as you pick a different template. Choose “Start fresh” or “Use this example” below and replace the sample text with your own.</span>
         </div>
         <div className="mx-auto max-w-[760px]"><ResumeDocument resume={sampleResume} /></div>
-      </div>}
+      </div>
     </section>
 
     <section aria-labelledby="start-heading">

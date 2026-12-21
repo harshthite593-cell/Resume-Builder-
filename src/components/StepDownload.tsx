@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import { AlertCircle, CheckCircle2, Download, FileCode2, FileJson, FileText, Loader2, Printer } from 'lucide-react';
+import { useState, type RefObject } from 'react';
+import { AlertCircle, CheckCircle2, Download, FileCode2, FileDown, FileJson, FileText, Loader2 } from 'lucide-react';
 import { downloadDocx, suggestDocxFilename } from '../resume/exportDocx';
 import { downloadHtml, downloadJson, downloadMarkdown, suggestExportFilename } from '../resume/exportExtras';
+import { downloadPdf } from '../resume/exportPdf';
 import { downloadTxt, suggestTxtFilename } from '../resume/exportTxt';
 import { ResumeDocument } from '../resume/ResumeDocument';
 import { TEMPLATES } from '../resume/templates';
@@ -16,8 +17,14 @@ const KIND_LABEL: Record<DownloadKind, string> = {
   pdf: 'PDF', docx: 'Word', html: 'HTML', md: 'Markdown', txt: 'plain text', json: 'JSON',
 };
 
-export function StepDownload({ resume, onFix }: { resume: Resume; onFix: () => void }) {
+export function StepDownload({ resume, onFix, pdfCaptureRef }: {
+  resume: Resume;
+  onFix: () => void;
+  pdfCaptureRef: RefObject<HTMLDivElement | null>;
+}) {
   const [downloaded, setDownloaded] = useState<Downloaded | null>(null);
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfError, setPdfError] = useState<string | null>(null);
   const [docxBusy, setDocxBusy] = useState(false);
   const [docxError, setDocxError] = useState<string | null>(null);
   const errors = validateForDownload(resume);
@@ -29,10 +36,23 @@ export function StepDownload({ resume, onFix }: { resume: Resume; onFix: () => v
   const pdfFilename = txtFilename.replace(/\.txt$/i, '.pdf');
   const templateName = TEMPLATES[resume.template]?.name ?? TEMPLATES.classic.name;
 
-  const handlePdf = () => {
+  const handlePdf = async () => {
     if (errors.length) return;
-    setDownloaded({ kind: 'pdf', filename: pdfFilename });
-    window.print();
+    const target = pdfCaptureRef.current;
+    if (!target) {
+      setPdfError('Could not prepare the PDF. Please try again or use another format.');
+      return;
+    }
+    setPdfBusy(true);
+    setPdfError(null);
+    try {
+      const saved = await downloadPdf(target, pdfFilename);
+      setDownloaded({ kind: 'pdf', filename: saved });
+    } catch {
+      setPdfError('Could not create the PDF file. Please try again or use Word, HTML, or TXT instead.');
+    } finally {
+      setPdfBusy(false);
+    }
   };
 
   const handleDocx = async () => {
@@ -91,11 +111,13 @@ export function StepDownload({ resume, onFix }: { resume: Resume; onFix: () => v
     {downloaded && errors.length === 0 && (
       <div role="status" className="flex flex-wrap items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs font-semibold text-emerald-900">
         <CheckCircle2 size={16} aria-hidden="true" />
-        {downloaded.kind === 'pdf'
-          ? <>Print window opened for <span className="font-mono">{downloaded.filename}</span> — choose “Save as PDF” as the destination.</>
-          : <>Downloaded {KIND_LABEL[downloaded.kind]} file <span className="font-mono">{downloaded.filename}</span></>}
+        <>Downloaded {KIND_LABEL[downloaded.kind]} file <span className="font-mono">{downloaded.filename}</span></>
       </div>
     )}
+
+    {pdfError && <div role="alert" className="flex items-center gap-2 rounded-xl border border-red-300 bg-red-50 p-3 text-xs font-semibold text-red-900">
+      <AlertCircle size={16} aria-hidden="true" /> {pdfError}
+    </div>}
 
     {docxError && <div role="alert" className="flex items-center gap-2 rounded-xl border border-red-300 bg-red-50 p-3 text-xs font-semibold text-red-900">
       <AlertCircle size={16} aria-hidden="true" /> {docxError}
@@ -106,18 +128,21 @@ export function StepDownload({ resume, onFix }: { resume: Resume; onFix: () => v
       <ul className="space-y-3">
         <li className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/40 p-4">
           <div className="flex min-w-0 flex-1 items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-700 text-white"><Printer size={18} aria-hidden="true" /></span>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-700 text-white"><FileDown size={18} aria-hidden="true" /></span>
             <div className="min-w-0">
               <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-slate-900">
                 PDF <span className="rounded-full bg-emerald-700 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">Recommended</span>
               </p>
               <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
-                Keeps the exact template layout and is readable by applicant tracking systems. Opens your browser’s print window — choose <strong>Save as PDF</strong> as the destination.
+                Downloads a ready-to-send A4 PDF that keeps your exact template layout and is readable by applicant tracking systems — no print window needed.
               </p>
               <p className="mt-1 text-[11px] text-slate-500">Suggested filename: <span className="font-mono font-semibold text-slate-700">{pdfFilename}</span></p>
             </div>
           </div>
-          <Btn disabled={errors.length > 0} onClick={handlePdf}><Printer size={15} aria-hidden="true" /> Download PDF</Btn>
+          <Btn disabled={errors.length > 0 || pdfBusy} onClick={() => { void handlePdf(); }}>
+            {pdfBusy ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <FileDown size={15} aria-hidden="true" />}
+            {pdfBusy ? 'Preparing…' : 'Download PDF'}
+          </Btn>
         </li>
 
         <li className="flex flex-wrap items-start justify-between gap-3 rounded-xl border border-slate-200 p-4">

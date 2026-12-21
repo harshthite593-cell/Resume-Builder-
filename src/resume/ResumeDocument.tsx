@@ -97,7 +97,7 @@ function EntryBody({ s, section, item, palette }: { s: DocStyle; section: Sectio
       const heading = [item.title.trim(), item.company.trim()].filter(Boolean).join(' — ');
       const bullets = item.bullets.filter(b => b.text.trim());
       if (!heading && !bullets.length) return null;
-      return <div>
+      return <div className="pdf-avoid-break">
         {heading && <EntryHeading s={s} color={palette.heading}>{heading}</EntryHeading>}
         <DateLine s={s} start={item.startDate} end={item.endDate} current={item.current} location={item.location} color={palette.meta} />
         {bullets.length > 0 && <ul style={{ marginTop: 4, paddingLeft: 18, listStyleType: 'disc', fontSize: s.bodySize, color: palette.body, lineHeight: s.lineHeight }}>
@@ -109,7 +109,7 @@ function EntryBody({ s, section, item, palette }: { s: DocStyle; section: Sectio
       if (!('institution' in item)) return null;
       const heading = [item.degree.trim(), item.field.trim(), item.institution.trim()].filter(Boolean).join(' — ');
       if (!heading) return null;
-      return <div>
+      return <div className="pdf-avoid-break">
         <EntryHeading s={s} color={palette.heading}>{heading}</EntryHeading>
         <DateLine s={s} start={item.startDate} end={item.endDate} color={palette.meta} />
       </div>;
@@ -124,7 +124,7 @@ function EntryBody({ s, section, item, palette }: { s: DocStyle; section: Sectio
       if (!('technologies' in item && 'link' in item && 'description' in item)) return null;
       if (!item.name.trim() && !item.description.trim() && !item.technologies.length) return null;
       const head = [item.name.trim(), item.link.trim()].filter(Boolean).join(' — ');
-      return <div>
+      return <div className="pdf-avoid-break">
         {head && <EntryHeading s={s} color={palette.heading}>{head}</EntryHeading>}
         {item.description.trim() && <p style={{ fontSize: s.bodySize, color: palette.body, lineHeight: s.lineHeight, marginTop: 2 }}>{item.description}</p>}
         {item.technologies.some(t => t.trim()) && <p style={{ fontSize: s.metaSize, color: palette.meta, marginTop: 2 }}>Technologies: {item.technologies.filter(Boolean).join(', ')}</p>}
@@ -134,7 +134,7 @@ function EntryBody({ s, section, item, palette }: { s: DocStyle; section: Sectio
       if (!('credentialLink' in item && 'issuer' in item && 'date' in item)) return null;
       const head = [item.name.trim(), item.issuer.trim(), item.date.trim()].filter(Boolean).join(' — ');
       if (!head && !item.credentialLink.trim()) return null;
-      return <div>
+      return <div className="pdf-avoid-break">
         {head && <EntryHeading s={s} color={palette.heading}>{head}</EntryHeading>}
         {item.credentialLink.trim() && <p style={{ fontSize: s.metaSize, color: palette.meta, wordBreak: 'break-word' }}>{item.credentialLink}</p>}
       </div>;
@@ -148,7 +148,7 @@ function EntryBody({ s, section, item, palette }: { s: DocStyle; section: Sectio
     case 'awards': {
       if (!('issuer' in item && 'date' in item && 'description' in item)) return null;
       const head = [item.name.trim(), item.issuer.trim(), item.date.trim()].filter(Boolean).join(' — ');
-      return <div>
+      return <div className="pdf-avoid-break">
         {head && <EntryHeading s={s} color={palette.heading}>{head}</EntryHeading>}
         {item.description.trim() && <p style={{ fontSize: s.bodySize, color: palette.body, lineHeight: s.lineHeight }}>{item.description}</p>}
       </div>;
@@ -156,7 +156,7 @@ function EntryBody({ s, section, item, palette }: { s: DocStyle; section: Sectio
     case 'volunteering': {
       if (!('organization' in item && 'role' in item && 'description' in item)) return null;
       const head = [item.role.trim(), item.organization.trim()].filter(Boolean).join(' — ');
-      return <div>
+      return <div className="pdf-avoid-break">
         {head && <EntryHeading s={s} color={palette.heading}>{head}</EntryHeading>}
         <DateLine s={s} start={item.startDate} end={item.endDate} color={palette.meta} />
         {item.description.trim() && <p style={{ fontSize: s.bodySize, color: palette.body, lineHeight: s.lineHeight, marginTop: 2 }}>{item.description}</p>}
@@ -239,7 +239,7 @@ function TimelineEntry({ s, section, item }: { s: DocStyle; section: Section; it
     </>;
   }
 
-  return <div style={{ display: 'grid', gridTemplateColumns: tl.cols, columnGap: 14, alignItems: 'start' }}>
+  return <div className="pdf-avoid-break" style={{ display: 'grid', gridTemplateColumns: tl.cols, columnGap: 14, alignItems: 'start' }}>
     <div style={{ fontSize: s.metaSize, color: tl.dateColor, lineHeight: 1.5, fontWeight: 600 }}>{left}</div>
     <div style={{ borderLeft: `2px solid ${tl.lineColor}`, paddingLeft: 14, minWidth: 0 }}>{right}</div>
   </div>;
@@ -374,6 +374,8 @@ export function ResumeDocument({ resume, printMode = false }: { resume: Resume; 
 
   const articleStyle: CSSProperties = {
     fontFamily: s.fontFamily,
+    backgroundColor: '#ffffff',
+    color: '#0f172a',
     printColorAdjust: 'exact',
     WebkitPrintColorAdjust: 'exact',
   };
@@ -392,7 +394,7 @@ export function ResumeDocument({ resume, printMode = false }: { resume: Resume; 
     const { main, aside } = splitSections(visibleSections, SIDEBAR_SECTION_TYPES);
     return <article aria-label="Resume preview" className={commonClass} style={{ ...articleStyle, padding: 0 }}>
       {banner}
-      <div style={{ display: 'flex', alignItems: 'stretch', minHeight: printMode ? '270mm' : 1000 }}>
+      <div style={{ display: 'flex', alignItems: 'stretch', minHeight: printMode ? '296mm' : 1000 }}>
         <aside style={{ width: sb.width, flexShrink: 0, background: sb.background, color: sb.text, padding: sb.padding, display: 'flex', flexDirection: 'column', gap: 18 }}>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
             <PhotoAvatar s={s} photo={photo} name={name} variant="sidebar" />
