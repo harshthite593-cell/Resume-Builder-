@@ -2,6 +2,7 @@
 node_modules/
 
 # Build output
+.netlify/
 dist/
 dist-ssr/
 *.local
