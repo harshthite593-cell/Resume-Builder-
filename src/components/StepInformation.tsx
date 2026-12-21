@@ -302,7 +302,7 @@ export function StepInformation({ resume, onEdit, focusTarget, onClearFocus, onF
       </nav>
     </div>
 
-    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,400px)]">
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,430px)]">
       <div className="min-w-0 space-y-4">
         {/* Mobile / tablet preview toggle */}
         <div className="xl:hidden">
@@ -336,7 +336,7 @@ export function StepInformation({ resume, onEdit, focusTarget, onClearFocus, onF
               </div>
               <div className="mt-5 border-t border-slate-100 pt-4">
                 <h3 className="text-sm font-bold text-slate-900">Profile photo <span className="font-normal text-slate-500">(optional)</span></h3>
-                <p className="mt-0.5 text-xs text-slate-500">Many employers in the US, UK, and Canada prefer resumes without a photo. Add one only if it fits your country and industry.</p>
+                <p className="mt-0.5 text-xs text-slate-500">Many employers in the US, UK, and Canada prefer resumes without a photo. Photo-ready templates (Navy Sidebar, Teal Two-Column, Violet Photo Header) show your initials until you upload one.</p>
                 <div className="mt-3 flex flex-wrap items-center gap-3">
                   {resume.personal.photo
                     ? <img src={resume.personal.photo} alt="Your profile photo" className="h-16 w-16 rounded-full border border-slate-200 object-cover" />

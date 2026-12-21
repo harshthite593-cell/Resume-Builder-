@@ -28,7 +28,7 @@ export function StepPreview({ resume, onFix, onBack, onSelectTemplate, aiSetting
         </span>
         <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Preview your resume</h1>
         <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-600">
-          Every template is single-column and easy for applicant tracking systems (ATS) to read. Try them below — your content stays the same, only the look changes.
+          Choose from ATS-friendly single-column looks or modern two-column layouts with a photo area. Try them below — your content stays the same, only the design changes.
         </p>
       </div>
       <Btn variant="secondary" onClick={onBack}>Edit my details</Btn>

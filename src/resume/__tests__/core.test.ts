@@ -13,6 +13,10 @@ import {
 } from '../state';
 import { deleteDraft, loadDraft, saveDraft, type DraftStore } from '../storage';
 import { validateForDownload, getGuidance } from '../validation';
+import { DOC_STYLES } from '../docStyles';
+import { buildHtml } from '../exportExtras';
+import { formatDateRange, nameInitials, splitSections } from '../layout';
+import { DEFAULT_TEMPLATE, TEMPLATE_IDS, TEMPLATES, matchesTemplateFilter } from '../templates';
 import type { Resume } from '../types';
 
 function memoryStore(initial: Record<string, string> = {}): DraftStore {
@@ -297,4 +301,54 @@ test('Word (DOCX) export builds paragraphs and a downloadable file', async () =>
   const student = createStudentSampleResume('modern');
   assert.ok(buildDocxParagraphs(student).length > 5);
   assert.equal(await downloadDocx(sample), 'Jordan_Avery_Resume.docx');
+});
+
+test('designed templates: layouts, photo slots, filters, and HTML export', () => {
+  assert.equal(TEMPLATE_IDS.length, 8);
+  assert.equal(DEFAULT_TEMPLATE, 'classic');
+  for (const id of TEMPLATE_IDS) {
+    assert.ok(DOC_STYLES[id], `missing doc style for ${id}`);
+    assert.equal(TEMPLATES[id].id, id);
+    assert.ok(matchesTemplateFilter(id, 'all'));
+    const styled = validateResume({ ...createFictionalSampleResume(), template: id });
+    assert.equal(styled.ok, true);
+    if (styled.ok) assert.equal(styled.data.template, id);
+  }
+  assert.deepEqual(TEMPLATE_IDS.filter(id => matchesTemplateFilter(id, 'photo')), ['sidebar', 'split', 'photo']);
+  assert.deepEqual(TEMPLATE_IDS.filter(id => matchesTemplateFilter(id, 'ats')), ['classic', 'modern', 'executive', 'compact']);
+  assert.deepEqual(TEMPLATE_IDS.filter(id => matchesTemplateFilter(id, 'two-column')), ['sidebar', 'split', 'timeline']);
+
+  assert.equal(nameInitials('Jordan Avery (Fictional Sample)'), 'JA');
+  assert.equal(nameInitials('  ada  lovelace '), 'AL');
+  assert.equal(nameInitials('Cher'), 'C');
+  assert.equal(nameInitials(''), 'YN');
+  assert.equal(formatDateRange('2024', '', true), '2024 – Present');
+  assert.equal(formatDateRange('Jan 2023', 'Mar 2024'), 'Jan 2023 – Mar 2024');
+
+  const sample = createFictionalSampleResume();
+  const split = splitSections(sample.sections, ['skills', 'languages']);
+  assert.ok(split.main.some(s => s.type === 'summary'));
+  assert.ok(split.aside.every(s => s.type === 'skills' || s.type === 'languages'));
+  assert.equal(split.main.length + split.aside.length, sample.sections.length);
+
+  // HTML export mirrors each layout and shows initials avatars for photo templates.
+  const sidebarHtml = buildHtml({ ...sample, template: 'sidebar' });
+  assert.ok(sidebarHtml.includes('layout-sidebar') && sidebarHtml.includes('class="sidebar"'));
+  assert.ok(sidebarHtml.includes('class="photo-ph"') && sidebarHtml.includes('>JA<'));
+  assert.ok(sidebarHtml.includes('class="contact-list"'));
+
+  const splitHtml = buildHtml({ ...sample, template: 'split' });
+  assert.ok(splitHtml.includes('layout-split') && splitHtml.includes('class="aside-col"'));
+  assert.ok(splitHtml.includes('class="photo-ph"'));
+
+  const photoHtml = buildHtml({ ...sample, template: 'photo' });
+  assert.ok(photoHtml.includes('layout-photo') && photoHtml.includes('class="band"'));
+  assert.ok(photoHtml.includes('class="photo-ph"'));
+
+  const timelineHtml = buildHtml({ ...sample, template: 'timeline' });
+  assert.ok(timelineHtml.includes('layout-timeline') && timelineHtml.includes('class="tl-row"'));
+  assert.ok(!timelineHtml.includes('class="photo-ph"'), 'timeline template has no photo slot');
+
+  const classicHtml = buildHtml({ ...sample, template: 'classic' });
+  assert.ok(!classicHtml.includes('class="photo-ph"'), 'ATS templates never show a photo placeholder');
 });

@@ -1,6 +1,14 @@
 export type Step = 1 | 2 | 3 | 4;
 
-export type TemplateId = 'classic' | 'modern' | 'executive' | 'compact';
+export type TemplateId =
+  | 'classic'
+  | 'modern'
+  | 'executive'
+  | 'compact'
+  | 'sidebar'
+  | 'split'
+  | 'photo'
+  | 'timeline';
 
 export type SectionType =
   | 'summary'

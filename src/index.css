@@ -12,6 +12,7 @@
 }
 
 @media print {
-  @page { margin: 14mm; }
+  @page { margin: 0; }
   html, body { background: #ffffff !important; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
 }

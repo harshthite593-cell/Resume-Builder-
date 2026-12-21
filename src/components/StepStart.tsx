@@ -1,6 +1,8 @@
-import { useRef, useState } from 'react';
-import { AlertCircle, ArrowRight, FileText, Info, Loader2, Sparkles, Upload } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { AlertCircle, ArrowRight, Eye, EyeOff, FileText, Info, Loader2, Sparkles, Upload } from 'lucide-react';
 import { isAiConfigured, type AiSettings } from '../ai/aiClient';
+import { ResumeDocument } from '../resume/ResumeDocument';
+import { createFictionalSampleResume } from '../resume/schema';
 import { STARTERS, TEMPLATES, type StarterId } from '../resume/templates';
 import type { TemplateId } from '../resume/types';
 import { TemplateGallery } from './TemplatePicker';
@@ -28,7 +30,9 @@ export function StepStart({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [importBusy, setImportBusy] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
+  const [showSample, setShowSample] = useState(false);
   const aiReady = isAiConfigured(aiSettings);
+  const sampleResume = useMemo(() => createFictionalSampleResume(template), [template]);
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
@@ -88,11 +92,28 @@ export function StepStart({
     <section aria-labelledby="template-heading">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="template-heading" className="text-lg font-bold text-slate-900">1. Choose your template</h2>
-        <p className="text-xs text-slate-500">All templates are single-column and ATS-friendly. You can change this at any time.</p>
+        <p className="text-xs text-slate-500">ATS-friendly single-column and modern two-column designs — photo or no photo. Switch anytime without losing content.</p>
       </div>
       <div className="mt-3">
         <TemplateGallery value={template} onChange={onSelectTemplate} />
       </div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5">
+        <p className="min-w-0 flex-1 text-xs leading-relaxed text-slate-600">
+          <span className="font-bold text-slate-900">{selected.name}</span> — {selected.tagline}
+          {selected.photoSlot && ' A round initials avatar appears until you upload a photo.'}
+        </p>
+        <Btn size="sm" variant="secondary" onClick={() => setShowSample(v => !v)} aria-expanded={showSample}>
+          {showSample ? <EyeOff size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
+          {showSample ? 'Hide full sample' : 'Preview full sample'}
+        </Btn>
+      </div>
+      {showSample && <div className="mt-3 rounded-2xl border border-slate-200 bg-slate-100 p-3 sm:p-5">
+        <div className="mb-3 flex flex-wrap items-center gap-2 text-[11px] leading-relaxed text-slate-600">
+          <span className="rounded-full bg-amber-200/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-950">Demo data · Fictional</span>
+          <span>This is the prebuilt structure for <strong className="text-slate-800">{selected.name}</strong> with every section filled in. Pick “Start fresh” or “Use this example” below and just replace the sample text with your own.</span>
+        </div>
+        <div className="mx-auto max-w-[760px]"><ResumeDocument resume={sampleResume} /></div>
+      </div>}
     </section>
 
     <section aria-labelledby="start-heading">

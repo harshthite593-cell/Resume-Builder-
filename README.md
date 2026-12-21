@@ -6,7 +6,7 @@ Pick a template, fill in your details one guided section at a time — or upload
 
 ## Features
 
-- **4 ATS-friendly templates** — ATS Classic, Modern, Executive Serif, Compact One-Page. Switch instantly; your content stays the same.
+- **8 designed resume templates** — 4 ATS-friendly single-column looks (ATS Classic, Modern, Executive Serif, Compact One-Page) plus 4 layout-driven designs: Navy Sidebar (two-column with photo), Teal Two-Column, Violet Photo Header (header band with large round photo), and Bronze Timeline (dates in a left column). Photo-ready templates show an initials avatar until you upload a photo. Switch instantly; your content stays the same.
 - **Guided, beginner-friendly editor** — one section at a time with writing tips, live preview, reorder/remove controls, undo/redo, and autosave to local storage.
 - **Starter examples** — fictional student and early-career sample resumes (clearly labelled as demo data).
 - **Profile photo (optional)** — upload a photo, automatically resized to a small JPEG for the resume header. US/UK/Canada guidance included.
@@ -38,7 +38,7 @@ Open the printed local URL (default `http://localhost:5173`).
 ```bash
 npm run build      # production build (single-file dist/index.html)
 npm run preview    # preview the production build
-npm test           # run unit tests (13 tests)
+npm test           # run unit tests (14 tests)
 npm run typecheck  # TypeScript check
 ```
 
@@ -75,10 +75,11 @@ src/
     StepDownload.tsx  # PDF, Word, HTML, Markdown, TXT, JSON
     ...
   resume/
-    types.ts, schema.ts, templates.ts, docStyles.ts
+    types.ts, schema.ts, templates.ts, docStyles.ts, layout.ts
+    layout.ts         # Two-column section splits, date ranges, initials
     state.ts          # Pure reducer with undo/redo history
     validation.ts     # Schema + download + guidance checks
-    ResumeDocument.tsx # Template-aware renderer (React text nodes only)
+    ResumeDocument.tsx # Layout-aware template renderer (React text nodes only)
     exportTxt.ts, exportDocx.ts, exportExtras.ts
     importResume.ts   # Loose JSON -> Resume coercion
     fileText.ts       # PDF (pdfjs-dist) and DOCX (mammoth) text extraction
