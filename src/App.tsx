@@ -16,6 +16,7 @@ import { createBlankResume, createStarterResume } from './resume/schema';
 import { createEditorState, editorReducer, setTemplate } from './resume/state';
 import { deleteDraft, loadDraft, saveDraft } from './resume/storage';
 import { DEFAULT_TEMPLATE, type StarterId } from './resume/templates';
+import { isSectionNonEmpty } from './resume/validation';
 import type { Resume, SectionType, Step, TemplateId } from './resume/types';
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error' | 'unavailable';
@@ -110,6 +111,12 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [undo, redo]);
 
+  const hasDraftContent = Boolean(
+    editor.present.personal.fullName.trim()
+    || editor.present.personal.email.trim()
+    || editor.present.sections.some(isSectionNonEmpty),
+  );
+
   const replaceResume = (resume: Resume, message: string) => {
     dispatch({ type: 'reset', resume });
     setNotice(message);
@@ -117,9 +124,9 @@ export default function App() {
     setStep(2);
   };
 
-  // Ask before replacing an existing saved draft.
+  // Ask before replacing an existing saved draft that actually has content.
   const requestReplace = (resume: Resume, message: string) => {
-    if (hasSavedDraft && !malformedErrors) setPendingReplace({ resume, message });
+    if (hasSavedDraft && hasDraftContent && !malformedErrors) setPendingReplace({ resume, message });
     else replaceResume(resume, message);
   };
 
@@ -233,7 +240,7 @@ export default function App() {
         {step === 1 && <StepStart
           template={startTemplate}
           onSelectTemplate={setStartTemplate}
-          hasSavedDraft={hasSavedDraft}
+          hasSavedDraft={hasSavedDraft && hasDraftContent}
           storageWarning={storageWarning}
           malformedErrors={malformedErrors}
           onBlank={tpl => requestReplace(createBlankResume(undefined, tpl), 'Blank resume ready. Fill in your details step by step — tips are shown along the way.')}
@@ -271,10 +278,10 @@ export default function App() {
 
         {/* Four-step navigation footer */}
         <nav aria-label="Step navigation" className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-5">
-          <Btn variant="secondary" onClick={() => setStep(s => Math.max(1, s - 1) as Step)} disabled={step === 1}>
+          <Btn variant="secondary" className="w-full justify-center sm:w-auto" onClick={() => setStep(s => Math.max(1, s - 1) as Step)} disabled={step === 1}>
             <ArrowLeft size={15} aria-hidden="true" /> Back
           </Btn>
-          {step < 4 && <Btn onClick={() => setStep(s => Math.min(4, s + 1) as Step)}>
+          {step < 4 && <Btn className="w-full justify-center sm:w-auto" onClick={() => setStep(s => Math.min(4, s + 1) as Step)}>
             {NEXT_LABEL[step]} <ArrowRight size={15} aria-hidden="true" />
           </Btn>}
         </nav>

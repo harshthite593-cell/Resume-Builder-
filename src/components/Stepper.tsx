@@ -22,17 +22,17 @@ export function Stepper({ current, onSelect }: {
           <button type="button" onClick={() => onSelect(step.id)}
             aria-current={active ? 'step' : undefined}
             className={cn(
-              'flex w-full items-center gap-2 rounded-xl border px-2.5 py-2.5 text-left transition-colors sm:px-3.5',
+              'flex w-full items-center gap-1 rounded-xl border px-1.5 py-2 text-left transition-colors sm:gap-2 sm:px-3.5 sm:py-2.5',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2',
               active ? 'border-emerald-700 bg-emerald-50 text-emerald-900' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300',
             )}>
             <span className={cn(
-              'flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold',
+              'flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold sm:h-6 sm:w-6 sm:text-xs',
               active ? 'bg-emerald-700 text-white' : completed ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500',
             )}>
-              {completed ? <Check size={13} aria-hidden="true" /> : step.id}
+              {completed ? <Check size={12} aria-hidden="true" /> : step.id}
             </span>
-            <span className="truncate text-[11px] font-semibold sm:text-xs">
+            <span className="min-w-0 truncate text-[10px] font-semibold sm:text-xs">
               <span className="lg:hidden">{step.short}</span>
               <span className="hidden lg:inline">{step.label}</span>
             </span>

@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { AlertCircle, ArrowRight, FileText, Info, Loader2, Sparkles, Upload } from 'lucide-react';
 import { isAiConfigured, type AiSettings } from '../ai/aiClient';
-import { ResumeDocument } from '../resume/ResumeDocument';
+import { ResumePreview } from './ResumePreview';
 import { createFictionalSampleResume } from '../resume/schema';
 import { STARTERS, TEMPLATES, type StarterId } from '../resume/templates';
 import type { TemplateId } from '../resume/types';
@@ -107,7 +107,7 @@ export function StepStart({
           <span className="rounded-full bg-amber-200/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-950">Full sample · Demo data · Fictional</span>
           <span>This is the complete prebuilt sample for <strong className="text-slate-800">{selected.name}</strong> with every section filled in — it updates as you pick a different template. Choose “Start fresh” or “Use this example” below and replace the sample text with your own.</span>
         </div>
-        <div className="mx-auto max-w-[760px]"><ResumeDocument resume={sampleResume} /></div>
+        <div className="mx-auto max-w-[794px]"><ResumePreview resume={sampleResume} /></div>
       </div>
     </section>
 
@@ -116,18 +116,18 @@ export function StepStart({
       <p className="mt-1 text-xs text-slate-500">Your chosen template, <span className="font-semibold text-slate-700">{selected.name}</span>, will be used either way.</p>
 
       <div className="mt-3 grid gap-4 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)]">
-        <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-700 text-white"><FileText size={20} aria-hidden="true" /></span>
           <h3 className="mt-4 text-base font-bold text-slate-900">Start fresh</h3>
           <p className="mt-1.5 flex-1 text-sm leading-relaxed text-slate-600">
             An empty resume with Summary, Work Experience, Education, and Skills ready to fill in. Add or remove sections anytime — we guide you through each one.
           </p>
           <div className="mt-5 border-t border-slate-100 pt-4">
-            <Btn onClick={() => onBlank(template)} className="w-full">Start fresh resume <ArrowRight size={15} aria-hidden="true" /></Btn>
+            <Btn onClick={() => onBlank(template)} className="w-full justify-center">Start fresh resume <ArrowRight size={15} aria-hidden="true" /></Btn>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-amber-300 bg-amber-50/40 p-6 shadow-sm">
+        <div className="rounded-2xl border border-amber-300 bg-amber-50/40 p-4 shadow-sm sm:p-6">
           <div className="flex items-center gap-2.5">
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-600 text-white"><Sparkles size={20} aria-hidden="true" /></span>
             <div>
@@ -148,7 +148,7 @@ export function StepStart({
                     {starter.highlights.map(h => <span key={h} className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-900">{h}</span>)}
                   </div>
                 </div>
-                <Btn size="sm" variant="secondary" onClick={() => onStarter(starter.id, template)}>
+                <Btn size="sm" variant="secondary" className="w-full justify-center sm:w-auto" onClick={() => onStarter(starter.id, template)}>
                   Use this example <ArrowRight size={13} aria-hidden="true" />
                 </Btn>
               </div>
@@ -159,10 +159,10 @@ export function StepStart({
     </section>
 
     <section aria-labelledby="upload-heading" className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex min-w-0 flex-1 items-start gap-3">
+      <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
+        <div className="flex w-full min-w-0 items-start gap-3 sm:w-auto sm:flex-1">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-700 text-white"><Upload size={20} aria-hidden="true" /></span>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <h2 id="upload-heading" className="text-base font-bold text-slate-900">3. Already have a resume? Upload it</h2>
             <p className="mt-1 text-sm leading-relaxed text-slate-600">
               Upload your existing resume (PDF, Word .docx, TXT, Markdown, or a .json backup) and we’ll convert it into the <span className="font-semibold text-slate-800">{selected.name}</span> template — ready to edit and download.
@@ -174,11 +174,11 @@ export function StepStart({
             </p>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           <input ref={fileInputRef} type="file" className="hidden" aria-label="Upload existing resume file"
             accept=".pdf,.docx,.txt,.md,.markdown,.json,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown,application/json"
             onChange={e => { void handleFile(e.target.files?.[0]); }} />
-          <Btn variant="secondary" disabled={importBusy} onClick={() => { setImportError(null); fileInputRef.current?.click(); }}>
+          <Btn variant="secondary" className="flex-1 justify-center sm:flex-none" disabled={importBusy} onClick={() => { setImportError(null); fileInputRef.current?.click(); }}>
             {importBusy ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <Upload size={15} aria-hidden="true" />}
             {importBusy ? 'Reading your resume…' : 'Upload resume'}
           </Btn>

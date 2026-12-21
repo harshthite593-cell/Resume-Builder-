@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { AlertCircle, CheckCircle2, Eye, ListChecks, X } from 'lucide-react';
 import type { AiRewrite } from '../ai/review';
 import type { AiSettings } from '../ai/aiClient';
-import { ResumeDocument } from '../resume/ResumeDocument';
+import { ResumePreview } from './ResumePreview';
 import { createFictionalSampleResume } from '../resume/schema';
 import { TEMPLATES } from '../resume/templates';
 import { getGuidance } from '../resume/validation';
@@ -93,9 +93,9 @@ export function StepPreview({ resume, onFix, onBack, onSelectTemplate, aiSetting
         <AiReviewPanel resume={resume} settings={aiSettings} onApplyRewrite={onApplyRewrite} onOpenSettings={onOpenAiSettings} />
       </div>
 
-      <section aria-label="Resume preview" className="rounded-2xl border border-slate-200 bg-slate-100 p-3 sm:p-6">
-        <div className="mx-auto max-w-[760px]">
-          <ResumeDocument resume={resume} />
+      <section aria-label="Resume preview" className="min-w-0 rounded-2xl border border-slate-200 bg-slate-100 p-3 sm:p-6">
+        <div className="mx-auto max-w-[794px]">
+          <ResumePreview resume={resume} />
         </div>
       </section>
     </div>
@@ -114,7 +114,7 @@ export function StepPreview({ resume, onFix, onBack, onSelectTemplate, aiSetting
           </button>
         </div>
         <div className="rounded-xl bg-white p-2 sm:p-4">
-          <ResumeDocument resume={sampleResume} />
+          <div className="mx-auto max-w-[794px]"><ResumePreview resume={sampleResume} /></div>
         </div>
       </div>
     </div>}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, ImagePlus, Lightbulb, Plus } from 'lucide-react';
 import { PROFICIENCY_LEVELS, SECTION_META, SECTION_TYPES } from '../resume/schema';
-import { ResumeDocument } from '../resume/ResumeDocument';
+import { ResumePreview } from './ResumePreview';
 import { fileToResizedPhoto } from '../utils/image';
 import {
   addBullet, addItem, addLink, addSection, moveBullet, moveItem,
@@ -46,7 +46,7 @@ function ItemFrame({ label, index, total, onMove, onRemove, children }: {
   label: string; index: number; total: number; onMove: (d: Direction) => void; onRemove: () => void; children: ReactNode;
 }) {
   return <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 sm:p-4">
-    <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-200 pb-2">
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
       <span className="text-xs font-bold text-slate-800">{label} {index + 1}</span>
       <div className="flex items-center gap-1.5">
         <OrderControls label={`${label} ${index + 1}`} index={index} total={total} onMove={onMove} />
@@ -74,6 +74,7 @@ export function StepInformation({ resume, onEdit, focusTarget, onClearFocus, onF
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const sectionNavRef = useRef<HTMLElement | null>(null);
   const photoInputRef = useRef<HTMLInputElement | null>(null);
 
   const handlePhotoFile = async (file: File | undefined) => {
@@ -93,6 +94,12 @@ export function StepInformation({ resume, onEdit, focusTarget, onClearFocus, onF
 
   const activeSection = resume.sections.find(s => s.type === activeKey) ?? null;
   const effectiveKey: StepKey = activeKey === 'personal' || activeSection ? activeKey : 'personal';
+
+  // Keep the active section chip visible when the navigator scrolls horizontally on phones.
+  useEffect(() => {
+    const activeChip = sectionNavRef.current?.querySelector('[aria-current="step"]');
+    activeChip?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [effectiveKey]);
 
   // Jump to and briefly highlight the section requested from the preview page.
   useEffect(() => {
@@ -151,19 +158,21 @@ export function StepInformation({ resume, onEdit, focusTarget, onClearFocus, onF
           <div className="space-y-2">
             <p className="text-xs font-semibold text-slate-700">What did you achieve? (one achievement per line)</p>
             {item.bullets.length === 0 && <EmptyState message="No achievements yet. Add one to describe your impact." />}
-            {item.bullets.map((bullet, bi) => <div key={bullet.id} className="flex flex-wrap items-end gap-1.5 sm:flex-nowrap">
-              <div className="min-w-[180px] flex-1">
+            {item.bullets.map((bullet, bi) => <div key={bullet.id} className="flex flex-col gap-2 sm:flex-row sm:items-end sm:gap-1.5">
+              <div className="w-full sm:min-w-[180px] sm:flex-1">
                 <TextField id={`bullet-${bullet.id}`} label={`Achievement ${bi + 1}`} value={bullet.text}
                   onChange={v => onEdit(r => updateBullet(r, section.id, item.id, bullet.id, v), `bullet-${bullet.id}`)}
                   placeholder="e.g. Cut weekly report time by 4 hours with a reusable template" />
               </div>
-              <OrderControls label={`achievement ${bi + 1}`} index={bi} total={item.bullets.length}
-                onMove={d => onEdit(r => moveBullet(r, section.id, item.id, bullet.id, d))} />
-              <button type="button" onClick={() => onEdit(r => removeBullet(r, section.id, item.id, bullet.id))}
-                aria-label={`Remove achievement ${bi + 1}`} title={`Remove achievement ${bi + 1}`}
-                className="rounded-md border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">
-                Remove
-              </button>
+              <div className="flex items-center justify-end gap-1.5">
+                <OrderControls label={`achievement ${bi + 1}`} index={bi} total={item.bullets.length}
+                  onMove={d => onEdit(r => moveBullet(r, section.id, item.id, bullet.id, d))} />
+                <button type="button" onClick={() => onEdit(r => removeBullet(r, section.id, item.id, bullet.id))}
+                  aria-label={`Remove achievement ${bi + 1}`} title={`Remove achievement ${bi + 1}`}
+                  className="rounded-md border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600">
+                  Remove
+                </button>
+              </div>
             </div>)}
             <Btn size="sm" variant="secondary" onClick={() => onEdit(r => addBullet(r, section.id, item.id))}>
               <Plus size={13} aria-hidden="true" /> Add achievement
@@ -267,7 +276,7 @@ export function StepInformation({ resume, onEdit, focusTarget, onClearFocus, onF
   const previewPanel = <div className="rounded-2xl border border-slate-200 bg-slate-100 p-3">
     <p className="mb-2 px-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">Live preview · updates as you type</p>
     <div className="max-h-[68vh] overflow-y-auto rounded-lg shadow-sm">
-      <ResumeDocument resume={resume} />
+      <ResumePreview resume={resume} />
     </div>
   </div>;
 
@@ -278,7 +287,7 @@ export function StepInformation({ resume, onEdit, focusTarget, onClearFocus, onF
         <p className="text-sm font-bold text-slate-900">Fill in your resume one section at a time</p>
         <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700">{doneCount} of {steps.length} sections done</span>
       </div>
-      <nav aria-label="Resume sections" className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
+      <nav ref={sectionNavRef} aria-label="Resume sections" className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
         {steps.map((st, i) => {
           const active = st.key === effectiveKey;
           return <button key={st.key} type="button" onClick={() => setActiveKey(st.key)}
@@ -441,12 +450,12 @@ export function StepInformation({ resume, onEdit, focusTarget, onClearFocus, onF
 
         {/* Previous / next section */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Btn variant="secondary" onClick={() => prevStep && setActiveKey(prevStep.key)} disabled={!prevStep}>
+          <Btn variant="secondary" className="w-full justify-center sm:w-auto" onClick={() => prevStep && setActiveKey(prevStep.key)} disabled={!prevStep}>
             <ArrowLeft size={15} aria-hidden="true" /> {prevStep ? `Previous: ${prevStep.label}` : 'Previous'}
           </Btn>
           {nextStep
-            ? <Btn onClick={() => setActiveKey(nextStep.key)}>Next: {nextStep.label} <ArrowRight size={15} aria-hidden="true" /></Btn>
-            : <Btn onClick={onFinish}>Continue to Preview <ArrowRight size={15} aria-hidden="true" /></Btn>}
+            ? <Btn className="w-full justify-center sm:w-auto" onClick={() => setActiveKey(nextStep.key)}>Next: {nextStep.label} <ArrowRight size={15} aria-hidden="true" /></Btn>
+            : <Btn className="w-full justify-center sm:w-auto" onClick={onFinish}>Continue to Preview <ArrowRight size={15} aria-hidden="true" /></Btn>}
         </div>
 
         {/* ADD SECTIONS */}
